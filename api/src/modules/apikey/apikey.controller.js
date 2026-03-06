@@ -1,15 +1,17 @@
 import * as orderService from "./apikey.service.js";
 
-export const createApiKey = async (req, res) => {
+export const createApiKey = async (req, res, next) => {
   try {
     const newApi = await orderService.create(req.body);
 
     if (!newApi) {
-      return res.status(400).json({ error: "Erreur création api key" });
+      const error = new Error("Erreur création api key");
+      error.statusCode = 400;
+      return next(error);
     }
 
     res.status(201).json(newApi);
-  } catch (error) {
-    res.status(500).json({ error: "Erreur serveur" });
+  } catch (err) {
+    next(err);
   }
 };

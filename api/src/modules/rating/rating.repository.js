@@ -74,7 +74,7 @@ export const update = async (id, data) => {
     }
 
     return {
-      id: Number(row.insertId),
+      id,
       note,
       product_id,
       user_id,

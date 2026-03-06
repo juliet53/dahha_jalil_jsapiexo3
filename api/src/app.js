@@ -8,6 +8,7 @@ import ratingRoutes from "./modules/rating/rating.routes.js";
 import apikeyRoutes from "./modules/apikey/apikey.routes.js";
 import limiter from "./core/utils/rateLimit.js";
 import { authapi } from "./core/middlewares/validapikey.js";
+import { error } from "./core/middlewares/error.js";
 
 const app = express();
 
@@ -23,5 +24,7 @@ app.use("/api/products", authapi, productRoutes);
 app.use("/api/orders", authapi, orderRoutes);
 app.use("/api/users", authapi, userRoutes);
 app.use("/api/ratings", authapi, ratingRoutes);
+
+app.use(error);
 
 export default app;

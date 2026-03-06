@@ -1,70 +1,76 @@
 import * as productService from "./product.service.js";
 
-export const getAllProducts = async (req, res) => {
+export const getAllProducts = async (req, res, next) => {
   try {
     const products = await productService.getAll();
     res.status(200).json(products);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const getProductById = async (req, res) => {
+export const getProductById = async (req, res, next) => {
   try {
     const productId = parseInt(req.params.id, 10);
     const product = await productService.getById(productId);
     if (!product) {
-      console.log(product);
-      return res.status(404).json({ error: "Produit introuvable" });
+      const error = new Error("Produit introuvable");
+      error.statusCode = 404;
+      return next(error);
     }
     res.status(200).json(product);
-  } catch (error) {
-    res.status(500).json({ error: "Erreur serveur" });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const createProduct = async (req, res) => {
+export const createProduct = async (req, res, next) => {
   try {
     const newProduct = await productService.create(req.body);
 
     if (!newProduct) {
-      return res.status(400).json({ error: "Erreur création produit" });
+      const error = new Error("Erreur création produit");
+      error.statusCode = 400;
+      return next(error);
     }
 
     res.status(201).json(newProduct);
-  } catch (error) {
-    res.status(500).json({ error: "Erreur serveur" });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const updateProduct = async (req, res) => {
+export const updateProduct = async (req, res, next) => {
   try {
     const productId = parseInt(req.params.id, 10);
 
     const updatedProduct = await productService.update(productId, req.body);
 
     if (!updatedProduct) {
-      return res.status(404).json({ error: "Produit introuvable" });
+      const error = new Error("Produit introuvable");
+      error.statusCode = 404;
+      return next(error);
     }
 
     res.status(200).json(updatedProduct);
-  } catch (error) {
-    console.error("ERREUR UPDATE:", error);
-    res.status(500).json({ error: "Erreur serveur" });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const deleteProduct = async (req, res) => {
+export const deleteProduct = async (req, res, next) => {
   try {
     const id = parseInt(req.params.id, 10);
     const deleted = await productService.deleteProduct(id);
 
     if (!deleted) {
-      return res.status(404).json({ error: "Produit introuvable" });
+      const error = new Error("Produit introuvable");
+      error.statusCode = 404;
+      return next(error);
     }
 
     res.status(200).json({ message: "Produit supprimé" });
-  } catch (error) {
-    res.status(500).json({ error: "Erreur serveur" });
+  } catch (err) {
+    next(err);
   }
 };

@@ -1,71 +1,77 @@
 import * as orderService from "./order.service.js";
 
-export const getAllOrders = async (req, res) => {
+export const getAllOrders = async (req, res, next) => {
   try {
     const orders = await orderService.getAll();
     res.status(200).json(orders);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const getOrderById = async (req, res) => {
+export const getOrderById = async (req, res, next) => {
   try {
     const orderId = parseInt(req.params.id, 10);
     console.log("ID reçu :", orderId);
     const order = await orderService.getById(orderId);
     if (!order) {
-      console.log(order);
-      return res.status(404).json({ error: "Commande introuvable" });
+      const error = new Error("Commande introuvable");
+      error.statusCode = 404;
+      return next(error);
     }
     res.status(200).json(order);
-  } catch (error) {
-    res.status(500).json({ error: "Erreur serveur" });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const createOrder = async (req, res) => {
+export const createOrder = async (req, res, next) => {
   try {
     const newOrder = await orderService.create(req.body);
 
     if (!newOrder) {
-      return res.status(400).json({ error: "Erreur création commande" });
+      const error = new Error("Erreur création commande");
+      error.statusCode = 400;
+      return next(error);
     }
 
     res.status(201).json(newOrder);
-  } catch (error) {
-    res.status(500).json({ error: "Erreur serveur" });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const updateOrder = async (req, res) => {
+export const updateOrder = async (req, res, next) => {
   try {
     const orderId = parseInt(req.params.id, 10);
 
     const updatedOrder = await orderService.update(orderId, req.body);
 
     if (!updatedOrder) {
-      return res.status(404).json({ error: "Commande introuvable" });
+      const error = new Error("Commande introuvable");
+      error.statusCode = 404;
+      return next(error);
     }
 
     res.status(200).json(updatedOrder);
-  } catch (error) {
-    console.error("ERREUR UPDATE:", error);
-    res.status(500).json({ error: "Erreur serveur" });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const deleteOrder = async (req, res) => {
+export const deleteOrder = async (req, res, next) => {
   try {
     const id = parseInt(req.params.id, 10);
     const deleted = await orderService.deleteOrders(id);
 
     if (!deleted) {
-      return res.status(404).json({ error: "Commande introuvable" });
+      const error = new Error("Commande introuvable");
+      error.statusCode = 404;
+      return next(error);
     }
 
     res.status(200).json({ message: "Commande supprimé" });
-  } catch (error) {
-    res.status(500).json({ error: "Erreur serveur" });
+  } catch (err) {
+    next(err);
   }
 };
